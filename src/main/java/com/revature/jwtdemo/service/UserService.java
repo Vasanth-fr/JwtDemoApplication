@@ -1,29 +1,32 @@
 package com.revature.jwtdemo.service;
 
 import com.revature.jwtdemo.model.User;
+import com.revature.jwtdemo.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.Optional;
 
 @Service
 public class UserService {
 
-
-    private Map<String, User> users = new HashMap<>();
+    private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public UserService(PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository userRepository,
+                       PasswordEncoder passwordEncoder) {
+        this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
-    public void register(User user) {
+    // register
+    public User register(User user) {
         user.setPassword(passwordEncoder.encode(user.getPassword()));
-        users.put(user.getUsername(), user);
+        return userRepository.save(user);
     }
 
-    public User findByUsername(String username) {
-        return users.get(username);
+    //find user by name
+    public Optional<User> findByUsername(String username) {
+        return userRepository.findByUsername(username);
     }
 }
